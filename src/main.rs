@@ -10,6 +10,7 @@ fn main() {
         (2023, aoc_rust::aoc2023::solutions()),
         (2024, aoc_rust::aoc2024::solutions()),
         (2025, aoc_rust::aoc2025::solutions()),
+        (2026, aoc_rust::aoc2026::solutions()),
     ]);
 
     let args: Vec<String> = std::env::args().collect();
