@@ -9,6 +9,7 @@ pub mod point2i;
 pub mod vec2i;
 
 mod dyn_result;
+pub mod lists;
 pub mod numeric;
 pub mod parse;
 pub mod pathfinding;

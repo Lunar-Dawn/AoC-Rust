@@ -1,17 +1,14 @@
 use crate::runner;
 use crate::util::DynResult;
-use std::collections::BTreeMap;
+use crate::util::lists::instance_counts;
 
 runner!();
 
-type ParsedData = Vec<(u64, i32)>;
+type ParsedData = Vec<(u64, usize)>;
 fn parse(input: &str) -> DynResult<ParsedData> {
     let ids: Vec<_> = input.lines().map(|l| l.parse()).collect::<Result<_, _>>()?;
 
-    let count_map = ids.iter().fold(BTreeMap::new(), |mut t, &id| {
-        *t.entry(id).or_insert(0) += 1;
-        t
-    });
+    let count_map = instance_counts(ids.iter());
 
     let count_pairs = {
         let mut tmp = Vec::from_iter(count_map);
