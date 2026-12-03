@@ -1,103 +1,63 @@
+use std::collections::BTreeSet;
+
 use crate::runner;
 use crate::util::DynResult;
-use crate::util::grid::{Grid, VectorGrid};
+use crate::util::point2i::Point2i;
 
 runner!();
 
-#[derive(Copy, Clone, Eq, PartialEq)]
-enum PositionContent {
-    Empty,
-    Tree,
-}
-impl From<char> for PositionContent {
-    fn from(c: char) -> Self {
-        match c {
-            '.' => PositionContent::Empty,
-            _ => PositionContent::Tree,
-        }
-    }
-}
-
-type ParsedData = VectorGrid<PositionContent>;
+type ParsedData = (u64, u64);
 fn parse(input: &str) -> DynResult<ParsedData> {
-    let data = input
+    // Enumerate the 2d string "map", filter to the '#'s and make a Vec of all of them
+    let tree_vec: Vec<_> = input
         .lines()
-        .map(|l| l.chars().map(|c| c.into()).collect())
+        .enumerate()
+        .flat_map(|(y, l)| {
+            l.chars()
+                .enumerate()
+                .filter(|(_, c)| *c == '#')
+                .map(move |(x, _)| Point2i::new(x as i64, y as i64))
+        })
         .collect();
+    // Put them into a BTreeSet for quick lookup
+    let tree_set = BTreeSet::from_iter(tree_vec.iter().cloned());
 
-    Ok(VectorGrid::from_2d_vec(data))
-}
+    let mut axis_aligned_squares = 0;
+    let mut total_squares = 0;
 
-fn part1(map: &ParsedData) -> u64 {
-    let mut num_squares = 0;
-
-    // Find the top left tree
-    for x_left in 0..map.width() as i64 {
-        for y_top in 0..map.height() as i64 {
-            if map.get_xy(x_left, y_top) != Some(&PositionContent::Tree) {
+    for (start_i, start_point) in tree_vec.iter().enumerate() {
+        for second_point in &tree_vec[start_i..tree_vec.len()] {
+            // Make sure the second point is to the right of the start
+            // (Due to the insertion order it is guaranteed to be at the same or higher y)
+            if second_point.x <= start_point.x {
                 continue;
             }
 
-            // Follow the diagonal down and right
-            for i in 1.. {
-                let x_right = x_left + i;
-                let y_bottom = y_top + i;
+            let dx = second_point.x - start_point.x;
+            let dy = second_point.y - start_point.y;
 
-                // Check if the opposing corner is a tree
-                match map.get_xy(x_right, y_bottom) {
-                    None => break,
-                    Some(PositionContent::Empty) => continue,
-                    Some(PositionContent::Tree) => (),
-                }
+            if tree_set.contains(&Point2i::new(start_point.x + dx, start_point.y + dy))
+                && tree_set.contains(&Point2i::new(
+                    start_point.x + dx - dy,
+                    start_point.y + dy + dx,
+                ))
+                && tree_set.contains(&Point2i::new(start_point.x - dy, start_point.y + dx))
+            {
+                total_squares += 1;
 
-                // Check the other corners
-                if map.get_xy(x_left, y_bottom) == Some(&PositionContent::Tree)
-                    && map.get_xy(x_right, y_top) == Some(&PositionContent::Tree)
-                {
-                    num_squares += 1;
+                if dx == 0 || dy == 0 {
+                    axis_aligned_squares += 1;
                 }
             }
         }
     }
 
-    num_squares
+    Ok((axis_aligned_squares, total_squares))
 }
-fn part2(map: &ParsedData) -> u64 {
-    let mut num_squares = 0;
 
-    // Find the top left tree, just like part 1
-    for x in 0..map.width() as i64 {
-        for y in 0..map.height() as i64 {
-            if map.get_xy(x, y) != Some(&PositionContent::Tree) {
-                continue;
-            }
-
-            // Scan the diagonal slice, including the top-right diagonal but not the bottom-right diagonal
-            // for a starting second corner.
-            //
-            //     #
-            //    ##
-            //   ###
-            //  ####
-            // x####
-            //   ###
-            //    ##
-            //     #
-
-            for x_diff in 1..(map.width() as i64 - x) {
-                for y_diff in (-x_diff)..x_diff {
-                    // Check each of the corners with some hard to follow maths
-                    if map.get_xy(x + x_diff, y + y_diff) == Some(&PositionContent::Tree)
-                        && map.get_xy(x + x_diff - y_diff, y + y_diff + x_diff)
-                            == Some(&PositionContent::Tree)
-                        && map.get_xy(x - y_diff, y + x_diff) == Some(&PositionContent::Tree)
-                    {
-                        num_squares += 1;
-                    }
-                }
-            }
-        }
-    }
-
-    num_squares
+fn part1((axis_aligned_squares, _): &ParsedData) -> u64 {
+    *axis_aligned_squares
+}
+fn part2((_, total_squares): &ParsedData) -> u64 {
+    *total_squares
 }
