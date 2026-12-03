@@ -22,6 +22,13 @@ pub trait Grid<T> {
         (0..self.height())
             .flat_map(|y| (0..self.width()).map(move |x| Point2i::new(x as i64, y as i64)))
     }
+    /// Iterate the entire map content with an attached coordinate
+    fn enumerated_iter<'a>(&'a self) -> impl Iterator<Item = (Point2i, &'a T)>
+    where
+        T: 'a,
+    {
+        self.pos_iter().map(|p| (p, self.get(&p).unwrap()))
+    }
 
     fn swap(&mut self, pos1: &Point2i, pos2: &Point2i);
 }

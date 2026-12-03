@@ -1,26 +1,20 @@
-use std::collections::BTreeSet;
-
 use crate::runner;
 use crate::util::DynResult;
-use crate::util::point2i::Point2i;
+use crate::util::grid::{Grid, VectorGrid};
 
 runner!();
 
 type ParsedData = (u64, u64);
 fn parse(input: &str) -> DynResult<ParsedData> {
-    // Enumerate the 2d string "map", filter to the '#'s and make a Vec of all of them
-    let tree_vec: Vec<_> = input
-        .lines()
-        .enumerate()
-        .flat_map(|(y, l)| {
-            l.chars()
-                .enumerate()
-                .filter(|(_, c)| *c == '#')
-                .map(move |(x, _)| Point2i::new(x as i64, y as i64))
-        })
+    // Make a grid with the characters
+    let map = VectorGrid::from_2d_vec(input.lines().map(|l| l.chars().collect()).collect());
+
+    // Isolate the trees so they can be iterated sparsely
+    let tree_vec: Vec<_> = map
+        .enumerated_iter()
+        .filter(|(_, c)| **c == '#')
+        .map(|(pos, _)| pos)
         .collect();
-    // Put them into a BTreeSet for quick lookup
-    let tree_set = BTreeSet::from_iter(tree_vec.iter().cloned());
 
     let mut axis_aligned_squares = 0;
     let mut total_squares = 0;
@@ -33,19 +27,16 @@ fn parse(input: &str) -> DynResult<ParsedData> {
                 continue;
             }
 
-            let dx = second_point.x - start_point.x;
-            let dy = second_point.y - start_point.y;
+            // How far we need to move from the first point to the second
+            let difference = start_point.vec_to(second_point);
 
-            if tree_set.contains(&Point2i::new(start_point.x + dx, start_point.y + dy))
-                && tree_set.contains(&Point2i::new(
-                    start_point.x + dx - dy,
-                    start_point.y + dy + dx,
-                ))
-                && tree_set.contains(&Point2i::new(start_point.x - dy, start_point.y + dx))
-            {
+            let third_point = start_point + difference.turn_clockwise();
+            let fourth_point = second_point + difference.turn_clockwise();
+
+            if map.get(&third_point) == Some(&'#') && map.get(&fourth_point) == Some(&'#') {
                 total_squares += 1;
 
-                if dx == 0 || dy == 0 {
+                if difference.x == 0 || difference.y == 0 {
                     axis_aligned_squares += 1;
                 }
             }
