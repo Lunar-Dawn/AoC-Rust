@@ -60,6 +60,12 @@ fn run_all_in_year(year: usize, solutions: &YearSolutions) {
 }
 fn run_day(year: usize, day: usize, runner: Solution) {
     let input = read_to_string(format!("input/{year}/day{day:02}.txt")).unwrap();
-    let (answer1, answer2) = runner(&input);
-    println!("Year {year}, Day {day:02}:\n  Part 1: {answer1}\n  Part 2: {answer2}");
+    let (answer1, answer2, parse_duration, part1_duration, part2_duration) = runner(&input);
+    println!(
+        "Year {year}, Day {day:02}:\n Time taken: {:.4} ms (Parse {:.4} ms, Part 1: {:.4} ms, Part 2: {:.4} ms)\n  Part 1: {answer1}\n  Part 2: {answer2}",
+        (parse_duration + part1_duration + part2_duration).as_secs_f64() * 1000.0,
+        parse_duration.as_secs_f64() * 1000.0,
+        part1_duration.as_secs_f64() * 1000.0,
+        part2_duration.as_secs_f64() * 1000.0
+    );
 }

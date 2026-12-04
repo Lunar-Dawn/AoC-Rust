@@ -1,4 +1,5 @@
 use std::collections::BTreeMap;
+use std::time::Duration;
 
 mod runner;
 mod year;
@@ -16,5 +17,5 @@ pub mod pathfinding;
 pub mod threads;
 
 pub use dyn_result::DynResult;
-pub type Solution = fn(&str) -> (String, String);
+pub type Solution = fn(&str) -> (String, String, Duration, Duration, Duration);
 pub type YearSolutions = BTreeMap<usize, Solution>;
