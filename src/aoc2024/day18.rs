@@ -1,13 +1,13 @@
 use std::collections::HashMap;
 
 use crate::runner;
+use crate::util::DynResult;
 use crate::util::grid::{Grid, VectorGrid};
 use crate::util::parse::take_integers;
 use crate::util::pathfinding::{astar_best_cost, astar_best_path};
 use crate::util::point2i::Point2i;
-use crate::util::DynResult;
 
-runner!();
+runner!(2024, 18);
 
 const GRID_SIZE: usize = 71;
 const PART_1_NUM_OBSTACLES: u64 = 1024;

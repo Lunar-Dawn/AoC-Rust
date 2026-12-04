@@ -80,6 +80,9 @@ fn run_day(year: usize, day: usize, solver: Solver) {
 
     match solver(&input) {
         Ok(solution) => {
+            assert_eq!(solution.year, year);
+            assert_eq!(solution.day, day);
+
             println!(
                 " Time taken: {:.4} ms (Parse {:.4} ms, Part 1: {:.4} ms, Part 2: {:.4} ms)\n  Part 1: {}\n  Part 2: {}",
                 solution.total_duration().as_secs_f64() * 1000.0,

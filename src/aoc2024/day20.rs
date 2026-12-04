@@ -1,12 +1,12 @@
 use std::collections::VecDeque;
 
 use crate::runner;
+use crate::util::DynResult;
 use crate::util::grid::{Grid, VectorGrid};
 use crate::util::point2i::Point2i;
 use crate::util::vec2i::Vec2i;
-use crate::util::DynResult;
 
-runner!();
+runner!(2024, 20);
 
 type ParsedData = (VectorGrid<char>, Point2i);
 fn parse(input: &str) -> DynResult<ParsedData> {

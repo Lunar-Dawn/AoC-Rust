@@ -4,7 +4,7 @@ use std::mem::swap;
 use crate::runner;
 use crate::util::DynResult;
 
-runner!();
+runner!(2024, 24);
 
 enum Gate<'a> {
     AND(&'a str, &'a str),

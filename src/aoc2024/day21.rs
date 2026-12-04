@@ -2,11 +2,11 @@ use std::borrow::Cow;
 use std::collections::HashMap;
 
 use crate::runner;
+use crate::util::DynResult;
 use crate::util::parse::take_integers;
 use crate::util::point2i::Point2i;
-use crate::util::DynResult;
 
-runner!();
+runner!(2024, 21);
 
 type MemoizeCache<'a> = HashMap<(Cow<'a, str>, i8), u64>;
 fn best_paths(start: char, target: char) -> Vec<Cow<'static, str>> {

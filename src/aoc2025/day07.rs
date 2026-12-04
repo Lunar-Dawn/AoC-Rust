@@ -1,7 +1,7 @@
 use crate::runner;
 use crate::util::DynResult;
 
-runner!();
+runner!(2025, 07);
 
 fn parse(input: &str) -> DynResult<(usize, usize)> {
     let mut lines = input.lines();

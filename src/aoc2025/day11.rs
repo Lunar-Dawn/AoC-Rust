@@ -4,7 +4,7 @@ use std::rc::Rc;
 use crate::runner;
 use crate::util::DynResult;
 
-runner!();
+runner!(2025, 11);
 
 fn parse(input: &str) -> DynResult<HashMap<String, Rc<Server>>> {
     let lines = input.lines();

@@ -3,7 +3,7 @@ use regex::Regex;
 use crate::runner;
 use crate::util::DynResult;
 
-runner!();
+runner!(2024, 03);
 
 type ParsedData<'a> = &'a str;
 fn parse(input: &'_ str) -> DynResult<ParsedData<'_>> {

@@ -1,7 +1,7 @@
 use crate::runner;
 use crate::util::DynResult;
 
-runner!();
+runner!(2024, 22);
 
 type ParsedData = Vec<u32>;
 fn parse(input: &str) -> DynResult<ParsedData> {

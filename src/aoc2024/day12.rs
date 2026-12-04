@@ -1,12 +1,12 @@
 use std::collections::{HashSet, VecDeque};
 
 use crate::runner;
+use crate::util::DynResult;
 use crate::util::grid::{Grid, VectorGrid};
 use crate::util::point2i::Point2i;
 use crate::util::vec2i::Vec2i;
-use crate::util::DynResult;
 
-runner!();
+runner!(2024, 12);
 
 type Region = HashSet<Point2i>;
 

@@ -1,6 +1,9 @@
 #[macro_export]
 macro_rules! runner {
-    () => {
+    ($year:expr, $day:expr) => {
+        pub const YEAR: usize = $year;
+        pub const DAY: usize = $day;
+
         pub fn run(input: &str) -> crate::util::DynResult<crate::util::solver::Solution> {
             let parse_start = std::time::Instant::now();
             let parsed_data = parse(input)?;
@@ -15,6 +18,9 @@ macro_rules! runner {
             let part2_duration = part2_start.elapsed();
 
             return Ok(crate::util::solver::Solution {
+                year: YEAR,
+                day: DAY,
+
                 part1_answer,
                 part2_answer,
                 parse_duration,

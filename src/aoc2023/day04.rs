@@ -1,10 +1,10 @@
 use std::collections::BTreeSet;
 
 use crate::runner;
-use crate::util::parse::scan_integers;
 use crate::util::DynResult;
+use crate::util::parse::scan_integers;
 
-runner!();
+runner!(2023, 04);
 
 struct Card {
     winning_numbers: BTreeSet<u64>,

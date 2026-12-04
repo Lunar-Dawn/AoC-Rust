@@ -1,13 +1,13 @@
 use std::collections::HashSet;
 
 use crate::runner;
+use crate::util::DynResult;
 use crate::util::grid::{Grid, VectorGrid};
 use crate::util::pathfinding::dijkstra_best_paths;
 use crate::util::point2i::Point2i;
 use crate::util::vec2i::Vec2i;
-use crate::util::DynResult;
 
-runner!();
+runner!(2024, 16);
 
 type ParsedData = (u64, usize);
 fn parse(input: &str) -> DynResult<ParsedData> {

@@ -3,7 +3,7 @@ use std::collections::{BTreeMap, HashMap};
 use crate::runner;
 use crate::util::DynResult;
 
-runner!();
+runner!(2024, 19);
 
 #[derive(Eq, Hash, PartialEq)]
 struct TrieNode {

@@ -2,13 +2,13 @@ use std::collections::HashSet;
 use std::sync::Arc;
 
 use crate::runner;
+use crate::util::DynResult;
 use crate::util::grid::{Grid, VectorGrid};
 use crate::util::point2i::Point2i;
 use crate::util::threads::worker_pool::WorkerPool;
 use crate::util::vec2i::Vec2i;
-use crate::util::DynResult;
 
-runner!();
+runner!(2024, 06);
 
 type ParsedData = (usize, usize);
 

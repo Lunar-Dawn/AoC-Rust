@@ -7,7 +7,7 @@ use crate::util::point2i::Point2i;
 use crate::util::vec2i::Vec2i;
 use crate::util::DynResult;
 
-runner!();
+runner!(2024, 15);
 
 #[derive(Clone, PartialEq)]
 enum Tile {

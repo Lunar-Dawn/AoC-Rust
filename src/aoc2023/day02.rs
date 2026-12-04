@@ -2,7 +2,7 @@ use crate::runner;
 use crate::util::DynResult;
 use crate::util::parse::take_integers;
 
-runner!();
+runner!(2023, 02);
 
 type Round = (u8, u8, u8);
 struct Game {

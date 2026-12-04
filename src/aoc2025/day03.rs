@@ -1,7 +1,7 @@
 use crate::runner;
 use crate::util::DynResult;
 
-runner!();
+runner!(2025, 03);
 
 fn parse(input: &str) -> DynResult<Vec<&str>> {
     Ok(input.lines().collect())

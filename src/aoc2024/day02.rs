@@ -3,7 +3,7 @@ use std::iter;
 use crate::runner;
 use crate::util::DynResult;
 
-runner!();
+runner!(2024, 02);
 
 // Deltas between adjacent numbers
 type ParsedData = Vec<Vec<i64>>;

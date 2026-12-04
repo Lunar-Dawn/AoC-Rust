@@ -2,7 +2,7 @@ use crate::runner;
 use crate::util::DynResult;
 use crate::util::lists::instance_counts;
 
-runner!();
+runner!(2026, 01);
 
 type ParsedData = Vec<(u64, usize)>;
 fn parse(input: &str) -> DynResult<ParsedData> {

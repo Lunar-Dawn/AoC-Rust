@@ -1,7 +1,7 @@
 use crate::runner;
 use crate::util::DynResult;
 
-runner!();
+runner!(2025, 12);
 
 struct Tree {
     width: u64,

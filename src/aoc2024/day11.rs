@@ -2,9 +2,9 @@ use std::collections::HashMap;
 
 use crate::runner;
 use crate::util::numeric::{num_digits, split_digits};
-use crate::util::{parse, DynResult};
+use crate::util::{DynResult, parse};
 
-runner!();
+runner!(2024, 11);
 
 fn num_successors(number: u64, rounds: u64, cache: &mut HashMap<(u64, u64), u64>) -> u64 {
     if rounds == 0 {

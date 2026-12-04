@@ -2,13 +2,13 @@ use std::fmt::Write;
 use std::fs;
 
 use crate::runner;
+use crate::util::DynResult;
 use crate::util::grid::{Grid, VectorGrid};
 use crate::util::parse::take_integers_signed;
 use crate::util::point2i::Point2i;
 use crate::util::vec2i::Vec2i;
-use crate::util::DynResult;
 
-runner!();
+runner!(2024, 14);
 
 const WIDTH: i64 = 101;
 const HEIGHT: i64 = 103;
@@ -112,7 +112,9 @@ fn part2(robots: &ParsedData) -> String {
     }
 
     match fs::write("2024_14.txt", tree_str(&robots, lowest_index)) {
-        Ok(_) => format!("{lowest_index} (My heuristic happens to be correct for my input, check 2024_14.txt to confirm)"),
+        Ok(_) => format!(
+            "{lowest_index} (My heuristic happens to be correct for my input, check 2024_14.txt to confirm)"
+        ),
         Err(e) => format!("{lowest_index} (Failed to write \"image\" to disk {e})"),
     }
 }

@@ -1,11 +1,11 @@
 use std::collections::{HashMap, VecDeque};
 
 use crate::runner;
+use crate::util::DynResult;
 use crate::util::grid::{Grid, VectorGrid};
 use crate::util::point2i::Point2i;
-use crate::util::DynResult;
 
-runner!();
+runner!(2024, 10);
 
 type ParsedData = (u64, u64);
 fn calc(map: &VectorGrid<u8>, start: Point2i) -> ParsedData {

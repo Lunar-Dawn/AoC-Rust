@@ -4,7 +4,7 @@ use std::collections::BinaryHeap;
 use crate::runner;
 use crate::util::DynResult;
 
-runner!();
+runner!(2024, 09);
 
 struct Block {
     length: usize,

@@ -3,7 +3,7 @@ use std::collections::{HashMap, HashSet};
 use crate::runner;
 use crate::util::DynResult;
 
-runner!();
+runner!(2024, 23);
 
 struct Computer<'a> {
     name: &'a str,

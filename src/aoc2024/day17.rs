@@ -1,8 +1,8 @@
 use crate::runner;
-use crate::util::parse::{scan_integers, take_integers};
 use crate::util::DynResult;
+use crate::util::parse::{scan_integers, take_integers};
 
-runner!();
+runner!(2024, 17);
 
 #[derive(Clone)]
 struct Program {

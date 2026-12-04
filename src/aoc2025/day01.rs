@@ -1,7 +1,7 @@
 use crate::runner;
 use crate::util::DynResult;
 
-runner!();
+runner!(2025, 01);
 
 fn parse_line(line: &str) -> DynResult<i64> {
     let direction = match &line.chars().nth(0) {

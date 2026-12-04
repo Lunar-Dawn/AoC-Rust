@@ -5,7 +5,7 @@ use crate::util::grid::{Grid, VectorGrid};
 use crate::util::point2i::Point2i;
 use crate::util::DynResult;
 
-runner!();
+runner!(2024, 08);
 
 struct Map {
     grid: VectorGrid<char>,

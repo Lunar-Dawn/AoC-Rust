@@ -2,7 +2,7 @@ use crate::runner;
 use crate::util::DynResult;
 use std::collections::HashMap;
 
-runner!();
+runner!(2024, 01);
 
 type ParsedData = (Vec<u64>, Vec<u64>);
 fn parse_line(line: &str) -> DynResult<(u64, u64)> {

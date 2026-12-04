@@ -5,7 +5,7 @@ use crate::runner;
 use crate::util::DynResult;
 use crate::util::lists::instance_counts;
 
-runner!();
+runner!(2026, 02);
 
 type Waypoints = Vec<i8>;
 

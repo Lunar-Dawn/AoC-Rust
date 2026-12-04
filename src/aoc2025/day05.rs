@@ -1,9 +1,9 @@
 use std::cmp::max;
 
 use crate::runner;
-use crate::util::{parse, DynResult};
+use crate::util::{DynResult, parse};
 
-runner!();
+runner!(2025, 05);
 
 struct Input {
     fresh_ranges: Vec<(u64, u64)>,

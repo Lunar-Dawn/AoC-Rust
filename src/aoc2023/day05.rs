@@ -2,10 +2,10 @@ use std::cmp::{max, min};
 use std::ops::Range;
 
 use crate::runner;
-use crate::util::parse::{scan_integers, take_integers};
 use crate::util::DynResult;
+use crate::util::parse::{scan_integers, take_integers};
 
-runner!();
+runner!(2023, 05);
 
 type ParsedData = (Vec<i64>, Vec<Vec<(Range<i64>, i64)>>);
 fn parse(input: &str) -> DynResult<ParsedData> {

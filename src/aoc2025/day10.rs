@@ -5,7 +5,7 @@ use good_lp::{highs, variable, Expression, ProblemVariables, Solution, SolverMod
 use crate::runner;
 use crate::util::{parse, DynResult};
 
-runner!();
+runner!(2025, 10);
 
 struct Machine {
     target_state: u32,

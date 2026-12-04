@@ -2,10 +2,10 @@ use std::cmp::Reverse;
 use std::collections::BinaryHeap;
 
 use crate::runner;
-use crate::util::parse::parse_split_char;
 use crate::util::DynResult;
+use crate::util::parse::parse_split_char;
 
-runner!();
+runner!(2025, 08);
 
 struct UnionFind {
     parent: Vec<usize>,

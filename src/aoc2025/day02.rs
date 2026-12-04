@@ -1,8 +1,8 @@
 use crate::runner;
 use crate::util::numeric::{num_digits, split_digits};
-use crate::util::{parse, DynResult};
+use crate::util::{DynResult, parse};
 
-runner!();
+runner!(2025, 02);
 
 fn parse(input: &str) -> DynResult<Vec<(u64, u64)>> {
     input.trim().split(',').map(parse::parse_range).collect()

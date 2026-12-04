@@ -3,7 +3,7 @@ use crate::util::DynResult;
 use crate::util::numeric::prev_power_of_10;
 use crate::util::parse::scan_integers;
 
-runner!();
+runner!(2023, 01);
 
 type ParsedData<'a> = Vec<&'a str>;
 fn parse(input: &'_ str) -> DynResult<ParsedData<'_>> {

@@ -4,7 +4,7 @@ use std::fmt;
 use crate::runner;
 use crate::util::DynResult;
 
-runner!();
+runner!(2025, 04);
 
 fn parse(input: &str) -> DynResult<Wall> {
     Ok(Wall::new(input.lines().collect()))

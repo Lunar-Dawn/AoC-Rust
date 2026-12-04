@@ -1,9 +1,9 @@
 use crate::runner;
 use crate::util::point2i::Point2i;
 use crate::util::vec2i::Vec2i;
-use crate::util::{parse, DynResult};
+use crate::util::{DynResult, parse};
 
-runner!();
+runner!(2024, 13);
 
 struct Machine {
     button_a: Vec2i,

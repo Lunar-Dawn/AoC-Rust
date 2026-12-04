@@ -1,9 +1,9 @@
 use std::cmp::{max, min};
 
 use crate::runner;
-use crate::util::{parse, DynResult};
+use crate::util::{DynResult, parse};
 
-runner!();
+runner!(2025, 09);
 
 #[derive(Clone, Copy)]
 struct Point {

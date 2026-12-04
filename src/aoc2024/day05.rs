@@ -1,9 +1,9 @@
 use std::collections::{HashMap, HashSet};
 
 use crate::runner;
-use crate::util::{parse, DynResult};
+use crate::util::{DynResult, parse};
 
-runner!();
+runner!(2024, 05);
 
 struct Input {
     rules: HashMap<u64, HashSet<u64>>,

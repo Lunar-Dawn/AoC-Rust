@@ -2,7 +2,7 @@ use crate::runner;
 use crate::util::DynResult;
 use crate::util::grid::{Grid, VectorGrid};
 
-runner!();
+runner!(2026, 03);
 
 type ParsedData = (u64, u64);
 fn parse(input: &str) -> DynResult<ParsedData> {

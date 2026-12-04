@@ -1,8 +1,8 @@
 use crate::runner;
 use crate::util::numeric::next_power_of_10;
-use crate::util::{parse, DynResult};
+use crate::util::{DynResult, parse};
 
-runner!();
+runner!(2024, 07);
 
 type Problem = (u64, Vec<u64>);
 type ParsedData = Vec<Problem>;

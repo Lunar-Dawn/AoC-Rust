@@ -4,6 +4,9 @@ use std::time::Duration;
 use crate::util::DynResult;
 
 pub struct Solution {
+    pub year: usize,
+    pub day: usize,
+
     pub part1_answer: String,
     pub part2_answer: String,
 

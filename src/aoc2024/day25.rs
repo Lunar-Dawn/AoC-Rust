@@ -1,7 +1,7 @@
 use crate::runner;
 use crate::util::DynResult;
 
-runner!();
+runner!(2024, 25);
 
 type Key = [u8; 5];
 type Lock = [u8; 5];
