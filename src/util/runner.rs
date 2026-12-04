@@ -1,40 +1,26 @@
 #[macro_export]
 macro_rules! runner {
     () => {
-        use std::time::{Duration, Instant};
-
-        pub fn run(input: &str) -> (String, String, Duration, Duration, Duration) {
-            let parse_start = Instant::now();
-            let parsed = match parse(input) {
-                Ok(parsed) => parsed,
-                Err(error) => {
-                    let ret = format!("Parsing Error: {error}");
-                    return (
-                        ret,
-                        String::new(),
-                        Duration::new(0, 0),
-                        Duration::new(0, 0),
-                        Duration::new(0, 0),
-                    );
-                }
-            };
+        pub fn run(input: &str) -> crate::util::DynResult<crate::util::solver::Solution> {
+            let parse_start = std::time::Instant::now();
+            let parsed_data = parse(input)?;
             let parse_duration = parse_start.elapsed();
 
-            let part1_start = Instant::now();
-            let part1_answer = part1(&parsed).to_string();
+            let part1_start = std::time::Instant::now();
+            let part1_answer = part1(&parsed_data).to_string();
             let part1_duration = part1_start.elapsed();
 
-            let part2_start = Instant::now();
-            let part2_answer = part2(&parsed).to_string();
+            let part2_start = std::time::Instant::now();
+            let part2_answer = part2(&parsed_data).to_string();
             let part2_duration = part2_start.elapsed();
 
-            return (
+            return Ok(crate::util::solver::Solution {
                 part1_answer,
                 part2_answer,
                 parse_duration,
                 part1_duration,
                 part2_duration,
-            );
+            });
         }
     };
 }

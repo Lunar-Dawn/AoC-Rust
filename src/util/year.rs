@@ -5,15 +5,12 @@ macro_rules! year {
             mod $x;
         )+
 
-        use crate::util::Solution;
-        use crate::util::YearSolutions;
-
-        pub fn solutions() -> YearSolutions {
+        pub fn solutions() -> crate::util::solver::YearSolvers {
             let mut i = 0;
-            let mut ret = YearSolutions::new();
+            let mut ret = crate::util::solver::YearSolvers::new();
             $(
                 i += 1;
-                ret.insert(i, $x::run as Solution);
+                ret.insert(i, $x::run);
             )+
             ret
         }

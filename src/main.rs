@@ -3,8 +3,8 @@ use std::fs::read_to_string;
 use std::io::ErrorKind;
 use std::process;
 
-use aoc_rust::util::Solution;
-use aoc_rust::util::YearSolutions;
+use aoc_rust::util::solver::Solver;
+use aoc_rust::util::solver::YearSolvers;
 
 fn main() {
     let years = BTreeMap::from([
@@ -54,12 +54,12 @@ fn main() {
     }
 }
 
-fn run_all_in_year(year: usize, solutions: &YearSolutions) {
-    for day in solutions {
-        run_day(year, *day.0, *day.1);
+fn run_all_in_year(year: usize, solutions: &YearSolvers) {
+    for (day, solver) in solutions {
+        run_day(year, *day, *solver);
     }
 }
-fn run_day(year: usize, day: usize, runner: Solution) {
+fn run_day(year: usize, day: usize, solver: Solver) {
     let input_file_name = format!("./input/{year}/day{day:02}.txt");
     let input = match read_to_string(&input_file_name) {
         Ok(input) => input,
@@ -76,12 +76,22 @@ fn run_day(year: usize, day: usize, runner: Solution) {
         }
     };
 
-    let (answer1, answer2, parse_duration, part1_duration, part2_duration) = runner(&input);
-    println!(
-        "Year {year}, Day {day:02}:\n Time taken: {:.4} ms (Parse {:.4} ms, Part 1: {:.4} ms, Part 2: {:.4} ms)\n  Part 1: {answer1}\n  Part 2: {answer2}",
-        (parse_duration + part1_duration + part2_duration).as_secs_f64() * 1000.0,
-        parse_duration.as_secs_f64() * 1000.0,
-        part1_duration.as_secs_f64() * 1000.0,
-        part2_duration.as_secs_f64() * 1000.0
-    );
+    println!("Year {year}, Day {day:02}:");
+
+    match solver(&input) {
+        Ok(solution) => {
+            println!(
+                " Time taken: {:.4} ms (Parse {:.4} ms, Part 1: {:.4} ms, Part 2: {:.4} ms)\n  Part 1: {}\n  Part 2: {}",
+                solution.total_duration().as_secs_f64() * 1000.0,
+                solution.parse_duration.as_secs_f64() * 1000.0,
+                solution.part1_duration.as_secs_f64() * 1000.0,
+                solution.part2_duration.as_secs_f64() * 1000.0,
+                solution.part1_answer,
+                solution.part2_answer
+            );
+        }
+        Err(err) => {
+            eprintln!(" Encountered error: \"{}\"", err);
+        }
+    }
 }
