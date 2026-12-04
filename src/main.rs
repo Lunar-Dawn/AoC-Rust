@@ -1,5 +1,6 @@
 use std::collections::BTreeMap;
 use std::fs::read_to_string;
+use std::io::ErrorKind;
 use std::process;
 
 use aoc_rust::util::Solution;
@@ -59,7 +60,22 @@ fn run_all_in_year(year: usize, solutions: &YearSolutions) {
     }
 }
 fn run_day(year: usize, day: usize, runner: Solution) {
-    let input = read_to_string(format!("input/{year}/day{day:02}.txt")).unwrap();
+    let input_file_name = format!("./input/{year}/day{day:02}.txt");
+    let input = match read_to_string(&input_file_name) {
+        Ok(input) => input,
+        Err(err) => {
+            match err.kind() {
+                ErrorKind::NotFound => eprintln!(
+                    "File \"{}\" not found, you may need to run the download script.",
+                    input_file_name
+                ),
+                _ => eprintln!("{}", err),
+            };
+
+            return;
+        }
+    };
+
     let (answer1, answer2, parse_duration, part1_duration, part2_duration) = runner(&input);
     println!(
         "Year {year}, Day {day:02}:\n Time taken: {:.4} ms (Parse {:.4} ms, Part 1: {:.4} ms, Part 2: {:.4} ms)\n  Part 1: {answer1}\n  Part 2: {answer2}",
