@@ -48,8 +48,8 @@ fn main() {
             run_all_in_year(requested_year, year)
         }
     } else {
-        for year in years.iter() {
-            run_all_in_year(*year.0, year.1)
+        for (year, solvers) in years.iter() {
+            run_all_in_year(*year, solvers)
         }
     }
 }
