@@ -8,18 +8,25 @@ fn parse(input: &str) -> DynResult<ParsedData> {
     Ok(input.lines().map(|l| l.chars().collect()).collect())
 }
 
-/// Check of the provided instructions can print a matching barcode.
-/// Will override any '?'s in the instruction string to encode requirements.
-fn test_instruction_list(barcode: &Vec<char>, attempt: &mut Vec<char>) -> bool {
-    for chunk in barcode.chunks(attempt.len()) {
-        for (barcode_colour, attempt_colour) in chunk.iter().zip(attempt.iter_mut()) {
-            if barcode_colour == &'?' {
+/// Check if an instruction string of the provided length can print a matching barcode.
+/// Effectively done by checking if each nth character in each attempt_len "chunk" is either
+/// the same specific colour or the wildcard '?'. If not then the printer would need to print
+/// different colours at the same offset which is impossible.
+fn test_instruction_len(barcode: &Vec<char>, attempt_len: usize) -> bool {
+    for char_offset in 0..attempt_len {
+        let mut guess_colour = '?';
+
+        for barcode_colour in barcode.iter().skip(char_offset).step_by(attempt_len) {
+            if *barcode_colour == '?' {
                 continue;
             }
 
-            if attempt_colour == &'?' {
-                *attempt_colour = *barcode_colour
-            } else if attempt_colour != barcode_colour {
+            if guess_colour == '?' {
+                guess_colour = *barcode_colour;
+                continue;
+            }
+
+            if guess_colour != *barcode_colour {
                 return false;
             }
         }
@@ -29,13 +36,8 @@ fn test_instruction_list(barcode: &Vec<char>, attempt: &mut Vec<char>) -> bool {
 }
 /// How many instructions are needed to print a valid barcode fulfilling the label.
 fn barcode_cost(barcode: &Vec<char>) -> u64 {
-    let mut attempt = vec![];
-
     for attempt_len in 1.. {
-        attempt.clear();
-        attempt.resize(attempt_len, '?');
-
-        if test_instruction_list(&barcode, &mut attempt) {
+        if test_instruction_len(&barcode, attempt_len) {
             return attempt_len as u64;
         }
     }
