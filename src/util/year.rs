@@ -1,18 +1,16 @@
 #[macro_export]
 macro_rules! year {
-    ($($x:ident),+) => {
+    ($($module_name:ident),+) => {
         $(
-            mod $x;
+            mod $module_name;
         )+
 
         pub fn solutions() -> crate::util::solver::YearSolvers {
-            let mut i = 0;
-            let mut ret = crate::util::solver::YearSolvers::new();
-            $(
-                i += 1;
-                ret.insert(i, $x::run);
-            )+
-            ret
+            crate::util::solver::YearSolvers::from([
+                $(
+                    ($module_name::DAY, $module_name::run as crate::util::solver::Solver),
+                )+
+            ])
         }
     }
 }
