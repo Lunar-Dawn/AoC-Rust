@@ -1,6 +1,6 @@
 use crate::runner;
-use crate::util::parse::take_integers;
 use crate::util::DynResult;
+use crate::util::parse::take_integers;
 
 runner!();
 

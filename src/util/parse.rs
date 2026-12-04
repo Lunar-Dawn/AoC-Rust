@@ -3,8 +3,8 @@ use std::fmt::{Debug, Display, Formatter};
 use std::num::ParseIntError;
 use std::str::FromStr;
 
-use crate::util::parse::ScanError::NotEnoughNumbers;
 use crate::util::DynResult;
+use crate::util::parse::ScanError::NotEnoughNumbers;
 
 pub fn parse_split_char<T, C>(s: &str, delim: char) -> Result<C, T::Err>
 where

@@ -1,7 +1,7 @@
 use crate::runner;
+use crate::util::DynResult;
 use crate::util::numeric::prev_power_of_10;
 use crate::util::parse::scan_integers;
-use crate::util::DynResult;
 
 runner!();
 
