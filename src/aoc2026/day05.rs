@@ -1,5 +1,5 @@
 use regex::{Captures, regex};
-use std::collections::BTreeSet;
+use std::collections::{BTreeSet, VecDeque};
 use std::num::ParseIntError;
 
 use crate::runner;
@@ -7,16 +7,16 @@ use crate::runner;
 runner!(2026, 05);
 
 enum Button<'a> {
-    Number(u64),
-    Multiply(u64),
-    Divide(u64),
+    Number(usize),
+    Multiply(usize),
+    Divide(usize),
     Replace(&'a str, &'a str),
     Octal,
     BackSpace,
 }
 
 impl<'a> Button<'a> {
-    pub fn apply(self: &'a Self, value: u64) -> u64 {
+    pub fn apply(self: &'a Self, value: usize) -> usize {
         match self {
             Button::Number(n) => value * 10 + n,
             Button::Multiply(f) => value * f,
@@ -65,7 +65,12 @@ fn parse(input: &str) -> Result<ParsedData<'_>, ParseIntError> {
         .collect::<Result<_, _>>()
 }
 
-fn test_buttons(buttons: &ParsedData<'_>, current_num: u64, depth: u64, seen: &mut BTreeSet<u64>) {
+fn test_buttons(
+    buttons: &ParsedData<'_>,
+    current_num: usize,
+    depth: u64,
+    seen: &mut BTreeSet<usize>,
+) {
     seen.insert(current_num);
 
     if depth == 0 {
@@ -78,27 +83,33 @@ fn test_buttons(buttons: &ParsedData<'_>, current_num: u64, depth: u64, seen: &m
     }
 }
 
-fn part1(data: &ParsedData) -> u64 {
+fn part1(data: &ParsedData) -> usize {
     let mut seen = BTreeSet::new();
     test_buttons(data, 0, 3, &mut seen);
     seen.iter().sum()
 }
 
-fn test_buttons_2(buttons: &ParsedData<'_>, current_num: u64, seen: &mut BTreeSet<u64>) {
-    if current_num >= 10_000 || seen.contains(&current_num) {
-        return;
+fn part2(buttons: &ParsedData) -> usize {
+    let mut to_search = VecDeque::new();
+    let mut seen = [false; 10_000];
+
+    to_search.push_back(0);
+    seen[0] = true;
+
+    while let Some(current_num) = to_search.pop_front() {
+        for button in buttons {
+            let next_num = button.apply(current_num);
+
+            if next_num < 10_000 && !seen[next_num] {
+                seen[next_num] = true;
+
+                to_search.push_back(next_num);
+            }
+        }
     }
 
-    seen.insert(current_num);
-
-    for button in buttons {
-        let next_num = button.apply(current_num);
-        test_buttons_2(buttons, next_num, seen);
-    }
-}
-
-fn part2(data: &ParsedData) -> u64 {
-    let mut seen = BTreeSet::new();
-    test_buttons_2(data, 0, &mut seen);
-    seen.iter().sum()
+    seen.into_iter()
+        .enumerate()
+        .filter_map(|(i, b)| b.then_some(i))
+        .sum()
 }
