@@ -2,12 +2,14 @@ use std::collections::HashMap;
 use std::hash::Hash;
 
 mod a_star_queue;
+mod all_costs_cache;
 mod best_path_cache;
 mod best_paths_cache;
 mod cost_cache;
 mod dijkstra_queue;
-mod traits;
+pub mod traits;
 
+use crate::util::pathfinding::all_costs_cache::AllCostCache;
 use a_star_queue::AStarQueue;
 use best_path_cache::BestPathCache;
 use best_paths_cache::BestPathsCache;
@@ -115,4 +117,22 @@ where
         neighbours,
     );
     cache.trace_best_paths()
+}
+
+/// Find the cost to travel to all reachable nodes from the starting point.
+pub fn dijkstra_all_costs_from<Node, NeighbourF>(
+    start: Node,
+    neighbours: NeighbourF,
+) -> AllCostCache<Node>
+where
+    Node: Ord + Clone + Hash,
+    NeighbourF: Fn(&Node) -> Vec<(u64, Node)>,
+{
+    let cache = AllCostCache::new(start.clone());
+    run_pathfinder(
+        DijkstraQueue::new(start.clone()),
+        cache,
+        |_| false,
+        neighbours,
+    )
 }
