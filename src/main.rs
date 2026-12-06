@@ -6,6 +6,8 @@ use std::process;
 use aoc_rust::util::solver::Solver;
 use aoc_rust::util::solver::YearSolvers;
 
+const ITERATIONS: u32 = 1;
+
 fn main() {
     let years = BTreeMap::from([
         (2023, aoc_rust::aoc2023::solutions()),
@@ -43,23 +45,23 @@ fn main() {
                 println!("Could not find day: {}", requested_day);
                 process::exit(1);
             };
-            run_day(requested_year, requested_day, *runner);
+            run_day(requested_year, requested_day, *runner, ITERATIONS);
         } else {
-            run_all_in_year(requested_year, year)
+            run_all_in_year(requested_year, year, ITERATIONS)
         }
     } else {
         for (year, solvers) in years.iter() {
-            run_all_in_year(*year, solvers)
+            run_all_in_year(*year, solvers, ITERATIONS)
         }
     }
 }
 
-fn run_all_in_year(year: usize, solutions: &YearSolvers) {
+fn run_all_in_year(year: usize, solutions: &YearSolvers, iterations: u32) {
     for (day, solver) in solutions {
-        run_day(year, *day, *solver);
+        run_day(year, *day, *solver, iterations);
     }
 }
-fn run_day(year: usize, day: usize, solver: Solver) {
+fn run_day(year: usize, day: usize, solver: Solver, iterations: u32) {
     let input_file_name = format!("./input/{year}/day{day:02}.txt");
     let input = match read_to_string(&input_file_name) {
         Ok(input) => input,
@@ -76,7 +78,7 @@ fn run_day(year: usize, day: usize, solver: Solver) {
         }
     };
 
-    match solver(&input) {
+    match solver(&input, iterations) {
         Ok(solution) => {
             assert_eq!(solution.year, year);
             assert_eq!(solution.day, day);

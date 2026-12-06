@@ -37,5 +37,5 @@ impl Display for Solution {
     }
 }
 
-pub type Solver = fn(&str) -> DynResult<Solution>;
+pub type Solver = fn(&str, u32) -> DynResult<Solution>;
 pub type YearSolvers = BTreeMap<usize, Solver>;
