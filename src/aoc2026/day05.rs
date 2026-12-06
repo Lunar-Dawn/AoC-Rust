@@ -15,6 +15,14 @@ enum Button<'a> {
     BackSpace,
 }
 
+fn dec_as_oct(i: usize) -> usize {
+    (i / (8 * 8 * 8 * 8) % 8) * 10_000
+        + (i / (8 * 8 * 8) % 8) * 1_000
+        + (i / (8 * 8)) % 8 * 100
+        + (i / 8 % 8) * 10
+        + i % 8
+}
+
 impl<'a> Button<'a> {
     pub fn apply(self: &'a Self, value: usize) -> usize {
         match self {
@@ -22,7 +30,7 @@ impl<'a> Button<'a> {
             Button::Multiply(f) => value * f,
             Button::Divide(d) => value / d,
             Button::Replace(from, to) => value.to_string().replace(from, to).parse().unwrap(),
-            Button::Octal => format!("{value:o}").parse().unwrap(),
+            Button::Octal => dec_as_oct(value),
             Button::BackSpace => value / 10,
         }
     }
