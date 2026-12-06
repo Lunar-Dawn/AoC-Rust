@@ -6,15 +6,17 @@ use crate::runner;
 
 runner!(2026, 05);
 
-enum Button<'a> {
+/// A button on the high-tech microwave.
+enum Button {
     Number(usize),
     Multiply(usize),
     Divide(usize),
-    Replace(&'a str, &'a str),
+    Replace(usize, usize),
     Octal,
     BackSpace,
 }
 
+/// Output the base 8 representation of the input number with the digits interpreted as base-10.
 fn dec_as_oct(i: usize) -> usize {
     (i / (8 * 8 * 8 * 8) % 8) * 10_000
         + (i / (8 * 8 * 8) % 8) * 1_000
@@ -22,23 +24,45 @@ fn dec_as_oct(i: usize) -> usize {
         + (i / 8 % 8) * 10
         + i % 8
 }
+/// Replace the digits of the input number. Swapping each `from` digit to a `to` digit.
+fn replace_digits(mut input: usize, from: usize, to: usize) -> usize {
+    assert!(from < 10);
+    assert!(to < 10);
 
-impl<'a> Button<'a> {
-    pub fn apply(self: &'a Self, value: usize) -> usize {
+    let mut base = 1;
+
+    for _ in 0..4 {
+        if base != 1 && input / base == 0 {
+            break;
+        }
+
+        if input / base % 10 == from {
+            input -= from * base;
+            input += to * base;
+        }
+
+        base *= 10;
+    }
+
+    input
+}
+
+impl Button {
+    /// Transform the input number according to what the button says.
+    pub fn apply(self: &Self, value: usize) -> usize {
         match self {
             Button::Number(n) => value * 10 + n,
             Button::Multiply(f) => value * f,
             Button::Divide(d) => value / d,
-            Button::Replace(from, to) => value.to_string().replace(from, to).parse().unwrap(),
+            Button::Replace(from, to) => replace_digits(value, *from, *to),
             Button::Octal => dec_as_oct(value),
             Button::BackSpace => value / 10,
         }
     }
 }
-
-impl<'a> TryFrom<Captures<'a>> for Button<'a> {
+impl TryFrom<Captures<'_>> for Button {
     type Error = ParseIntError;
-    fn try_from(capture: Captures<'a>) -> Result<Self, Self::Error> {
+    fn try_from(capture: Captures) -> Result<Self, Self::Error> {
         if let Some(number) = capture.get(1) {
             let number = number.as_str().parse()?;
             return Ok(Button::Number(number));
@@ -54,7 +78,10 @@ impl<'a> TryFrom<Captures<'a>> for Button<'a> {
         if let Some(from) = capture.get(4)
             && let Some(to) = capture.get(5)
         {
-            return Ok(Button::Replace(from.as_str(), to.as_str()));
+            return Ok(Button::Replace(
+                from.as_str().parse()?,
+                to.as_str().parse()?,
+            ));
         }
         if capture.get(6).is_some() {
             Ok(Button::Octal)
@@ -64,8 +91,8 @@ impl<'a> TryFrom<Captures<'a>> for Button<'a> {
     }
 }
 
-type ParsedData<'a> = Vec<Button<'a>>;
-fn parse(input: &str) -> Result<ParsedData<'_>, ParseIntError> {
+type ParsedData = Vec<Button>;
+fn parse(input: &str) -> Result<ParsedData, ParseIntError> {
     let re = regex!(r"\[(?:(\d)|(?:\*(\d))|(?:\/(\d))|(?:(\d)->(\d))|(oct)|(bksp))\]");
 
     re.captures_iter(input)
@@ -73,12 +100,7 @@ fn parse(input: &str) -> Result<ParsedData<'_>, ParseIntError> {
         .collect::<Result<_, _>>()
 }
 
-fn test_buttons(
-    buttons: &ParsedData<'_>,
-    current_num: usize,
-    depth: u64,
-    seen: &mut BTreeSet<usize>,
-) {
+fn test_buttons(buttons: &ParsedData, current_num: usize, depth: u64, seen: &mut BTreeSet<usize>) {
     seen.insert(current_num);
 
     if depth == 0 {
