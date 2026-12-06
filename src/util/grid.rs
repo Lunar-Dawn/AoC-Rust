@@ -1,9 +1,21 @@
-use crate::util::point2i::Point2i;
 use std::fmt::Display;
+
+use crate::util::point2i::Point2i;
+use crate::util::vec2i::Vec2i;
 
 pub trait Grid<T> {
     fn height(&self) -> usize;
     fn width(&self) -> usize;
+
+    /// Set the offset of the top-left corner. I.e. the coordinate that iteration starts from
+    fn set_top_left_corner_offset(&mut self, offset: Point2i);
+
+    /// The top left corner of the grid. (0, 0) by default, but adjusted by the offset.
+    fn top_left_corner(&self) -> Point2i;
+    /// The bottom right corner of the grid. (width - 1, heigh - 1) by default, but adjusted by the offset.
+    fn bottom_right_corner(&self) -> Point2i {
+        self.top_left_corner() + Vec2i::new((self.width() - 1) as i64, (self.height() - 1) as i64)
+    }
 
     fn get(&self, pos: &Point2i) -> Option<&T>;
     fn get_mut(&mut self, pos: &Point2i) -> Option<&mut T>;
@@ -15,12 +27,17 @@ pub trait Grid<T> {
         self.in_bounds_xy(pos.x, pos.y)
     }
     fn in_bounds_xy(&self, x: i64, y: i64) -> bool {
-        0 <= x && x < self.width() as i64 && 0 <= y && y < self.height() as i64
+        self.top_left_corner().x <= x
+            && x <= self.bottom_right_corner().x
+            && self.top_left_corner().y <= y
+            && y <= self.bottom_right_corner().y
     }
 
     fn pos_iter(&self) -> impl Iterator<Item = Point2i> {
-        (0..self.height())
-            .flat_map(|y| (0..self.width()).map(move |x| Point2i::new(x as i64, y as i64)))
+        (self.top_left_corner().y..=self.bottom_right_corner().y).flat_map(|y| {
+            (self.top_left_corner().x..=self.bottom_right_corner().x)
+                .map(move |x| Point2i::new(x, y))
+        })
     }
     /// Iterate the entire map content with an attached coordinate
     fn enumerated_iter<'a>(&'a self) -> impl Iterator<Item = (Point2i, &'a T)>
@@ -39,6 +56,7 @@ pub struct VectorGrid<T> {
     height: usize,
 
     data: Vec<T>,
+    offset: Point2i,
 }
 impl<T> VectorGrid<T> {
     pub fn from_2d_vec(vec: Vec<Vec<T>>) -> Self {
@@ -56,6 +74,7 @@ impl<T> VectorGrid<T> {
             width,
             height,
             data,
+            offset: Point2i::new(0, 0),
         }
     }
     pub fn from_vec(width: usize, height: usize, data: Vec<T>) -> Self {
@@ -68,6 +87,7 @@ impl<T> VectorGrid<T> {
             width,
             height,
             data,
+            offset: Point2i::new(0, 0),
         }
     }
 
@@ -75,7 +95,7 @@ impl<T> VectorGrid<T> {
         self.index_xy(pos.x, pos.y)
     }
     fn index_xy(&self, x: i64, y: i64) -> usize {
-        y as usize * self.width + x as usize
+        (y - self.offset.y) as usize * self.width + (x - self.offset.x) as usize
     }
 }
 impl<T> VectorGrid<T>
@@ -87,6 +107,7 @@ where
             width,
             height,
             data: vec![default; width * height],
+            offset: Point2i::new(0, 0),
         }
     }
 }
@@ -106,6 +127,7 @@ impl VectorGrid<char> {
             width,
             height,
             data,
+            offset: Point2i::new(0, 0),
         }
     }
 }
@@ -115,6 +137,14 @@ impl<T> Grid<T> for VectorGrid<T> {
     }
     fn width(&self) -> usize {
         self.width
+    }
+
+    fn set_top_left_corner_offset(&mut self, offset: Point2i) {
+        self.offset = offset;
+    }
+
+    fn top_left_corner(&self) -> Point2i {
+        self.offset
     }
 
     fn get(&self, pos: &Point2i) -> Option<&T> {
@@ -160,8 +190,8 @@ where
     T: Display,
 {
     fn fmt(&self, f: &mut std::fmt::Formatter<'_>) -> std::fmt::Result {
-        for y in 0..self.height() as i64 {
-            for x in 0..self.width() as i64 {
+        for y in self.top_left_corner().y..=self.bottom_right_corner().y {
+            for x in self.top_left_corner().x..=self.bottom_right_corner().x {
                 let e = self.get_xy(x, y).unwrap();
                 e.fmt(f)?;
             }
