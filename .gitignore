@@ -2,3 +2,6 @@
 .idea
 
 2024_14.txt
+
+flamegraph.svg
+perf.data*
