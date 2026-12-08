@@ -12,7 +12,6 @@ use crate::util::vec2i::Vec2i;
 
 runner!(2026, 07);
 
-#[derive(Debug, Clone)]
 enum LocationHint<'a> {
     Absolute(&'a str, Point2i),
     Relative(&'a str, Vec2i, &'a str),
@@ -52,74 +51,94 @@ fn parse_line(line: &str) -> DynResult<LocationHint<'_>> {
     unreachable!("Unrecognized direction")
 }
 
-fn get_or_add_variables<'a, 'b>(
-    id: &'a str,
-    problem_variables: &'b mut ProblemVariables,
-    variables: &'b mut HashMap<&'a str, (Variable, Variable)>,
-) -> (Variable, Variable) {
-    if let Some(vars) = variables.get(id) {
-        return *vars;
+struct LocationVariables<'a> {
+    problem_variables: ProblemVariables,
+    variable_map: HashMap<&'a str, (Variable, Variable)>,
+
+    shovel_x: Variable,
+    shovel_y: Variable,
+    x_x: Variable,
+    x_y: Variable,
+}
+impl<'a> LocationVariables<'a> {
+    fn new() -> Self {
+        variables! {problem_variables:
+            shovel_x (integer);
+            shovel_y (integer);
+            x_x (integer);
+            x_y (integer);
+        }
+        let variable_map = HashMap::from([("SHOVEL", (shovel_x, shovel_y)), ("X", (x_x, x_y))]);
+        Self {
+            problem_variables,
+            variable_map,
+            shovel_x,
+            shovel_y,
+            x_x,
+            x_y,
+        }
     }
 
-    let pair = (
-        problem_variables.add_variable(),
-        problem_variables.add_variable(),
-    );
-    variables.insert(id, pair);
-    pair
-}
+    fn get_or_add_variables(&mut self, id: &'a str) -> (Variable, Variable) {
+        if let Some(vars) = self.variable_map.get(id) {
+            return *vars;
+        }
 
-fn add_constraints<'a, 'b>(
-    instructions: &'a Vec<LocationHint<'a>>,
-    problem_variables: &'b mut ProblemVariables,
-    variables: &'b mut HashMap<&'a str, (Variable, Variable)>,
-    constraints: &'b mut Vec<Constraint>,
-) {
-    for instruction in instructions {
-        match instruction {
-            LocationHint::Absolute(location, p) => {
-                let (p_x, p_y) = get_or_add_variables(location, problem_variables, variables);
-                constraints.push(constraint!(p_x == p.x as f64));
-                constraints.push(constraint!(p_y == p.y as f64));
+        let pair = (
+            self.problem_variables.add_variable(),
+            self.problem_variables.add_variable(),
+        );
+        self.variable_map.insert(id, pair);
+        pair
+    }
+
+    fn create_constraint(&mut self, hint: &LocationHint<'a>) -> [Constraint; 2] {
+        match hint {
+            LocationHint::Absolute(location_name, p) => {
+                let (p_x, p_y) = self.get_or_add_variables(location_name);
+                [
+                    constraint!(p_x == p.x as f64),
+                    constraint!(p_y == p.y as f64),
+                ]
             }
-            LocationHint::Relative(location, offset, anchor) => {
-                let (p_x, p_y) = get_or_add_variables(location, problem_variables, variables);
-                let (a_x, a_y) = get_or_add_variables(anchor, problem_variables, variables);
+            LocationHint::Relative(location_name, offset, anchor) => {
+                let (p_x, p_y) = self.get_or_add_variables(location_name);
+                let (a_x, a_y) = self.get_or_add_variables(anchor);
 
-                constraints.push(constraint!(p_x == a_x + offset.x as f64));
-                constraints.push(constraint!(p_y == a_y + offset.y as f64));
+                [
+                    constraint!(p_x == a_x + offset.x as f64),
+                    constraint!(p_y == a_y + offset.y as f64),
+                ]
             }
-            LocationHint::Between(location, anchor_1, anchor_2) => {
-                let (p_x, p_y) = get_or_add_variables(location, problem_variables, variables);
-                let (a1_x, a1_y) = get_or_add_variables(anchor_1, problem_variables, variables);
-                let (a2_x, a2_y) = get_or_add_variables(anchor_2, problem_variables, variables);
+            LocationHint::Between(location_name, anchor_1, anchor_2) => {
+                let (p_x, p_y) = self.get_or_add_variables(location_name);
+                let (a1_x, a1_y) = self.get_or_add_variables(anchor_1);
+                let (a2_x, a2_y) = self.get_or_add_variables(anchor_2);
 
-                constraints.push(constraint!(p_x == (a1_x + a2_x) / 2));
-                constraints.push(constraint!(p_y == (a1_y + a2_y) / 2));
+                [
+                    constraint!(p_x == (a1_x + a2_x) / 2),
+                    constraint!(p_y == (a1_y + a2_y) / 2),
+                ]
             }
         }
     }
+
+    fn calculate_constraints(&mut self, instructions: &Vec<LocationHint<'a>>) -> Vec<Constraint> {
+        instructions
+            .iter()
+            .flat_map(|h| self.create_constraint(h))
+            .collect() // I don't like this collect, but getting rid of it would need a lot of ugly refactoring
+    }
 }
+
 fn parse(input: &str) -> DynResult<ParsedData> {
     let instructions = input.lines().map(parse_line).collect::<DynResult<_>>()?;
+    let mut variables = LocationVariables::new();
 
-    variables! {problem_variables:
-        shovel_x (integer);
-        shovel_y (integer);
-        x_x (integer);
-        x_y (integer);
-    }
-    let mut variables = HashMap::from([("SHOVEL", (shovel_x, shovel_y)), ("X", (x_x, x_y))]);
-    let mut constraints = Vec::new();
+    let constraints = variables.calculate_constraints(&instructions);
 
-    add_constraints(
-        &instructions,
-        &mut problem_variables,
-        &mut variables,
-        &mut constraints,
-    );
-
-    let solution = problem_variables
+    let solution = variables
+        .problem_variables
         .maximise(0)
         .using(highs)
         .with_all(constraints)
@@ -127,17 +146,20 @@ fn parse(input: &str) -> DynResult<ParsedData> {
 
     Ok((
         Point2i::new(
-            solution.value(shovel_x) as i64,
-            solution.value(shovel_y) as i64,
+            solution.value(variables.shovel_x) as i64,
+            solution.value(variables.shovel_y) as i64,
         ),
-        Point2i::new(solution.value(x_x) as i64, solution.value(x_y) as i64),
+        Point2i::new(
+            solution.value(variables.x_x) as i64,
+            solution.value(variables.x_y) as i64,
+        ),
     ))
 }
 
-fn part1(instructions: &ParsedData) -> Point2i {
-    instructions.0
+fn part1((shovel_pos, _): &ParsedData) -> Point2i {
+    *shovel_pos
 }
 
-fn part2(instructions: &ParsedData) -> Point2i {
-    instructions.1
+fn part2((_, x_pos): &ParsedData) -> Point2i {
+    *x_pos
 }
